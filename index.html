@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Четырёхугольники — зачёт</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FBFBF6;
+  --grid:#D9E4EE;
+  --ink:#1B2A41;
+  --ink-soft:#5B6B80;
+  --pen:#C3352B;
+  --edge:#C9D3DE;
+  --green:#2F6B4F;
+  --sel:#FFE9A8;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background-color:#EEF2F6;
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size:24px 24px;
+  color:var(--ink);
+  font-family:"PT Serif",Georgia,serif;
+  font-size:18px;line-height:1.55;
+  -webkit-text-size-adjust:100%;
+}
+.sheet{
+  max-width:760px;margin:0 auto;background:var(--paper);
+  border-left:1px solid var(--edge);border-right:1px solid var(--edge);
+  min-height:100vh;padding:0 34px 80px;
+}
+h1,h2,h3,.ui{font-family:"PT Sans",Arial,sans-serif}
+h1{font-size:32px;line-height:1.15;font-weight:700;margin:22px 0 6px;letter-spacing:-.01em}
+h2{font-size:21px;margin:34px 0 10px;font-weight:700}
+p{margin:0 0 12px}
+.lead{color:var(--ink-soft);font-style:italic;margin-bottom:26px}
+.teacher{
+  font-family:"PT Sans",Arial,sans-serif;font-size:13px;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--ink-soft);text-align:right;
+  padding:14px 0 12px;border-bottom:1px solid var(--grid);margin:0 0 6px;
+}
+.bar{
+  position:sticky;top:0;z-index:20;display:none;align-items:baseline;gap:14px;
+  margin:0 -34px 0;padding:12px 34px 10px;background:var(--paper);
+}
+.bar.on{display:flex}
+.clock{font-family:"PT Sans",Arial,sans-serif;font-weight:700;font-size:34px;
+  font-variant-numeric:tabular-nums;line-height:1}
+.clock.low{color:var(--pen)}
+.step{font-family:"PT Sans",Arial,sans-serif;font-size:14px;color:var(--ink-soft);margin-left:auto}
+.track{display:none;height:4px;background:var(--grid);margin:0 -34px 28px;position:sticky;top:56px;z-index:20}
+.track.on{display:block}
+.track i{display:block;height:4px;background:var(--ink);width:100%}
+.track i.low{background:var(--pen)}
+
+.hero{margin:10px -34px 2px;padding:0 34px;border-bottom:1px solid var(--edge)}
+.draw{display:block;margin:0;max-width:100%}
+.draw path,.draw line{fill:none;stroke:var(--pen);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.draw .thin{stroke:var(--ink-soft);stroke-width:1.4;stroke-dasharray:4 4}
+.draw text{font-family:"PT Serif",serif;fill:var(--ink)}
+@media (prefers-reduced-motion:no-preference){
+  .draw .animate{stroke-dasharray:420;stroke-dashoffset:420;animation:ink 1.6s ease-out forwards}
+  .draw .d2{animation-delay:.6s}
+  @keyframes ink{to{stroke-dashoffset:0}}
+}
+
+label.field{display:block;font-family:"PT Sans",Arial,sans-serif;font-size:15px;color:var(--ink-soft);margin-bottom:6px}
+input[type=text],textarea{
+  width:100%;font-family:"PT Serif",Georgia,serif;font-size:17px;color:var(--ink);
+  background:transparent;border:none;border-bottom:2px solid var(--edge);padding:8px 2px;border-radius:0;
+}
+textarea{
+  border:1px solid var(--edge);padding:12px;line-height:1.7;resize:vertical;min-height:170px;
+  background-image:linear-gradient(transparent 28px, var(--grid) 29px);background-size:100% 29px;
+}
+input:focus,textarea:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(27,42,65,.10)}
+button{
+  font-family:"PT Sans",Arial,sans-serif;font-size:17px;font-weight:700;
+  background:var(--ink);color:var(--paper);border:none;padding:13px 26px;cursor:pointer;
+}
+button:hover{background:#25384f}
+button.quiet{background:transparent;color:var(--ink);border:2px solid var(--ink);padding:11px 24px}
+button:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+
+.qn{font-family:"PT Sans",Arial,sans-serif;font-weight:700;font-size:14px;color:var(--pen);margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em}
+.qtext{font-size:21px;line-height:1.45;margin-bottom:18px}
+.qtext b{font-weight:700}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer}
+.opt input{margin-top:7px;accent-color:var(--ink);width:18px;height:18px;flex:none}
+.opt span{flex:1;font-size:19px}
+.hint{font-family:"PT Sans",Arial,sans-serif;font-size:13px;color:var(--ink-soft);margin-top:10px}
+.notice{background:#FFF6F2;border:1px solid #E9C4BB;padding:14px 16px;margin:18px 0;font-size:16px}
+.notice b{font-family:"PT Sans",Arial,sans-serif}
+.key{font-family:"PT Sans",Arial,sans-serif;font-size:15px;background:#F1F4F1;border:1px solid #CFD9D2;padding:10px 14px;margin:14px 0;line-height:1.6}
+.hidden{display:none!important}
+.center{text-align:center}
+.foot{font-family:"PT Sans",Arial,sans-serif;font-size:13px;color:var(--ink-soft);margin-top:40px}
+#fallback textarea{min-height:220px;font-size:14px;background-image:none}
+
+/* чертежи */
+.fig{display:block;width:100%;max-width:440px;height:auto;margin:0 0 16px;background:#fff;border:1px solid var(--edge)}
+.fig .s{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round}
+.fig .d{fill:none;stroke:var(--pen);stroke-width:1.8}
+.fig .h{fill:none;stroke:var(--ink-soft);stroke-width:1.6;stroke-dasharray:5 4}
+.fig .a{fill:none;stroke:var(--pen);stroke-width:1.6}
+.fig .shade{fill:#F6D9D4;stroke:none}
+.fig text{font-family:"PT Serif",serif;font-size:17px;fill:var(--ink)}
+.fig text.v{font-style:italic;font-weight:700}
+.fig text.r{fill:var(--pen);font-family:"PT Sans",sans-serif;font-weight:700;font-size:16px}
+
+/* рассыпанка */
+.pool{display:flex;flex-wrap:wrap;gap:8px;min-height:58px;padding:10px;border:2px dashed var(--edge);background:#fff;margin-bottom:14px}
+.pool:empty::after{content:"Все карточки разложены";font-family:"PT Sans",sans-serif;font-size:14px;color:var(--ink-soft);align-self:center}
+.card{
+  font-family:"PT Sans",Arial,sans-serif;font-size:16px;line-height:1.3;
+  background:#fff;border:1.5px solid var(--ink);padding:8px 11px;cursor:grab;
+  user-select:none;-webkit-user-select:none;touch-action:none;box-shadow:2px 2px 0 var(--grid);
+  max-width:100%;
+}
+.card.sel{background:var(--sel);border-color:var(--pen)}
+.card.ghost{position:fixed;z-index:100;pointer-events:none;opacity:.92;box-shadow:4px 6px 14px rgba(0,0,0,.18);transform:rotate(-2deg)}
+.card.lift{opacity:.3}
+.card.f{font-family:"PT Serif",serif;font-style:italic;font-size:18px}
+.buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.bucket{border:2px solid var(--edge);background:#F7F9FB;padding:8px;min-height:96px;display:flex;flex-direction:column;gap:6px;cursor:pointer}
+.bucket.hot{border-color:var(--pen);background:#FFF6F2}
+.bucket .bt{font-family:"PT Sans",sans-serif;font-weight:700;font-size:14px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.03em}
+.bucket .bcards{display:flex;flex-wrap:wrap;gap:6px}
+.dndhelp{font-family:"PT Sans",sans-serif;font-size:13px;color:var(--ink-soft);margin:-6px 0 12px}
+
+/* дерево */
+.tree{position:relative;height:330px;margin:4px 0 12px}
+.tree svg.lines{position:absolute;inset:0;width:100%;height:100%}
+.tree svg.lines line{stroke:var(--ink-soft);stroke-width:2;stroke-dasharray:6 5}
+.slot{position:absolute;transform:translateX(-50%);width:min(44%,190px);min-height:56px;
+  border:2px dashed var(--ink-soft);background:#fff;padding:6px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.slot.hot{border-color:var(--pen);background:#FFF6F2}
+.slot .card{width:100%;text-align:center}
+.slot .ph{font-family:"PT Sans",sans-serif;font-size:13px;color:var(--ink-soft);text-align:center}
+.aside{display:flex;gap:12px;align-items:center;margin-top:6px}
+.aside .slot{position:static;transform:none;flex:0 0 min(44%,190px)}
+.aside p{margin:0;font-family:"PT Sans",sans-serif;font-size:14px;color:var(--ink-soft)}
+
+/* сборка формулы */
+.formula{display:flex;align-items:center;flex-wrap:wrap;gap:4px;min-height:64px;padding:10px 14px;border:2px solid var(--ink);background:#fff;margin-bottom:12px;font-size:26px}
+.formula .lhs{font-style:italic;margin-right:8px}
+.formula .tk{font-style:italic;padding:0 2px}
+.formula .cur{display:inline-block;width:2px;height:30px;background:var(--pen);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.pad{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.pad button{font-family:"PT Serif",serif;font-style:italic;font-size:22px;font-weight:400;min-width:52px;padding:8px 14px;background:#fff;color:var(--ink);border:1.5px solid var(--ink);box-shadow:2px 2px 0 var(--grid)}
+.pad button:hover{background:var(--sel)}
+.pad button.op{font-style:normal}
+.pad2 button{font-size:15px;padding:8px 16px}
+
+@media(max-width:600px){
+  .sheet{padding:0 18px 60px}
+  .bar{margin:0 -18px;padding:12px 18px 10px}
+  .track{margin:0 -18px 22px}
+  .hero{margin:10px -18px 2px;padding:0 18px}
+  h1{font-size:26px}
+  .qtext{font-size:20px}
+  body{font-size:17px}
+  .card{font-size:15px;padding:7px 9px}
+}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <div class="teacher">Преподаватель Веренич Павел</div>
+
+  <div class="bar" id="bar">
+    <div class="clock" id="clock">0:30</div>
+    <div class="step" id="step"></div>
+    <div class="step" id="codeTag" style="margin-left:14px"></div>
+  </div>
+  <div class="track" id="track"><i id="trackFill"></i></div>
+
+<!-- ЭКРАН 1 -->
+<section id="screen-start">
+  <div class="hero">
+  <svg class="draw" viewBox="0 0 400 100" width="400" height="100" aria-label="S равно a умножить на h">
+    <path class="animate" d="M12 84 L46 16 L166 16 L132 84 Z"/>
+    <line class="thin" x1="46" y1="16" x2="46" y2="84"/>
+    <text x="34" y="98" font-size="14" font-style="italic">a</text>
+    <text x="50" y="56" font-size="14" font-style="italic">h</text>
+    <text x="196" y="52" font-size="30" font-style="italic">S = a · h</text>
+    <path class="animate d2" d="M197 62 C 240 68, 300 68, 340 62"/>
+    <text x="196" y="88" font-size="15" fill="#5B6B80">и у прямоугольника, и у ромба, и у квадрата</text>
+  </svg>
+  </div>
+
+  <h1>Четырёхугольники: зачёт</h1>
+  <p class="lead">Параллелограмм и его «семья», трапеция, площади. Тетрадь и учебник убери — отвечаем по памяти.</p>
+
+  <h2>Приготовь до начала</h2>
+  <div class="notice" style="background:#F4F7F4;border-color:#C3D3C6">
+    <p><b>Ручку, карандаш и чистый лист.</b> Если на чертеже что-то нужно посчитать — перерисуй быстро на листе и отметь, что известно.</p>
+    <p style="margin:0">Главный вопрос на весь зачёт: <i>от кого фигура унаследовала это свойство — от параллелограмма или это её собственное?</i></p>
+  </div>
+
+  <h2>Какие будут задания</h2>
+  <div class="key">
+    <b>Выбор ответа</b> — один верный вариант.<br>
+    <b>Отметь всё верное</b> — верных несколько, лишняя галочка снимает баллы.<br>
+    <b>Рассыпанка</b> — перетащи карточки в нужные корзины. Можно и без перетаскивания: нажми карточку, потом корзину.<br>
+    <b>Собери формулу</b> — нажимай плитки по порядку, «⌫» стирает последнюю.<br>
+    <b>Объясни своими словами</b> — коротко, 3–5 предложений.
+  </div>
+
+  <h2>Как проходит зачёт</h2>
+  <div class="notice">
+    <p><b>Задания идут по одному, у каждого свой таймер.</b> Выбор ответа — <span id="secC">30</span> с, «отметь всё верное» — <span id="secM">45</span> с, формула — <span id="secB">60</span> с, рассыпанка — до <span id="secD">150</span> с, объяснение — <span id="secO">120</span> с.</p>
+    <p>Когда время задания кончается, оно закрывается само и открывается следующее. Вернуться назад и исправить ответ нельзя.</p>
+    <p>Всего <span id="qTotal">20</span> заданий. Копирование и вставка отключены, уходы со страницы записываются.</p>
+    <p><b>Проходить нужно с первого раза.</b> Каждый запуск получает свой код и отмечается у учителя отдельным письмом. Если закрыть страницу и начать заново, это будет видно — засчитана будет первая попытка.</p>
+    <p style="margin:0">Писем будет два: одно сразу при начале работы, второе — с ответами, когда задания закончатся.</p>
+  </div>
+
+  <label class="field" for="student">Фамилия и имя</label>
+  <input type="text" id="student" autocomplete="off" placeholder="Например: Иванова Мария">
+
+  <label class="field" for="clockIn" style="margin-top:22px">Посмотри на часы и впиши время прямо сейчас</label>
+  <input type="text" id="clockIn" autocomplete="off" placeholder="Например: 14:35">
+  <p class="hint" id="nameErr" style="color:var(--pen);display:none">Заполни оба поля — без них работу не принять.</p>
+  <p class="hint">Как только нажмёшь кнопку, учителю уйдёт письмо с этим временем. Второе письмо уйдёт в конце, с ответами.</p>
+  <p class="hint" style="color:var(--pen)">Лист и ручка уже под рукой? Таймер пойдёт сразу после нажатия.</p>
+
+  <p style="margin-top:26px"><button id="startBtn">Начать зачёт</button></p>
+</section>
+
+<!-- ЭКРАН 2 -->
+<section id="screen-test" class="hidden">
+  <div id="qBox"></div>
+  <p style="margin-top:24px"><button id="nextBtn">Дальше</button></p>
+  <p class="hint">Задание закроется само, когда закончится время. Исправить ответ потом нельзя.</p>
+</section>
+
+<!-- ЭКРАН 3 -->
+<section id="screen-done" class="hidden center">
+  <h1 id="doneTitle">Работа отправлена</h1>
+  <p class="lead" id="doneText">Отчёт ушёл учителю. Страницу можно закрыть.</p>
+  <div id="fallback" class="hidden" style="text-align:left">
+    <div class="notice"><p style="margin:0"><b>Письмо не ушло — нет связи с почтовой службой.</b> Нажми «Скопировать отчёт» и отправь учителю одним сообщением. Текст зашифрован, читать его не нужно — учитель откроет сам.</p></div>
+    <textarea id="fallbackText" readonly></textarea>
+    <p><button id="copyBtn" class="quiet">Скопировать отчёт</button> <button id="mailBtn">Открыть почту</button></p>
+  </div>
+  <pre id="demoReport" class="hidden" style="text-align:left;white-space:pre-wrap;font-size:13px;background:#fff;border:1px solid var(--edge);padding:12px"></pre>
+</section>
+
+<p class="foot">Геометрия. Параллелограмм, прямоугольник, ромб, квадрат, трапеция. Площади.</p>
+</div>
+
+<script>
+/* ============================================================
+   CONFIG — почта и время на задания
+   Режим проверки для учителя: откройте страницу с ?demo в конце адреса
+   (…/index.html?demo) — письма не уйдут, отчёт покажется на экране.
+   ============================================================ */
+const CONFIG = {
+  EMAIL: "pasha_viarenich@mail.ru",
+  SEC_CLOSED: 30,     // выбор одного ответа
+  SEC_MULTI: 45,      // отметь всё верное
+  SEC_BUILD: 60,      // собери формулу
+  SEC_DND: 120,       // рассыпанка (у большой — своё время ниже)
+  SEC_OPEN: 120,      // объясни своими словами
+  BLOCK_COPY: true
+};
+const DEMO = /[?&]demo\b/.test(location.search);
+
+/* ---------------- ЧЕРТЕЖИ ---------------- */
+const SVG = (vb, body) => '<svg class="fig" viewBox="' + vb + '" xmlns="http://www.w3.org/2000/svg">' + body + '</svg>';
+const T = (x,y,s,cls) => '<text x="'+x+'" y="'+y+'"' + (cls?' class="'+cls+'"':'') + '>' + s + '</text>';
+
+const FIG = {
+  parAngles: SVG("0 0 340 185",
+    '<path class="s" d="M40 150 L90 40 L300 40 L250 150 Z"/>' +
+    '<path class="a" d="M64 150 A24 24 0 0 0 50 128"/>' +
+    T(20,172,"A","v")+T(80,30,"B","v")+T(304,30,"C","v")+T(254,172,"D","v") +
+    T(70,142,"65°","r") + T(100,66,"?","r") + T(272,62,"?","r")),
+
+  parDiag: SVG("0 0 340 185",
+    '<path class="s" d="M40 150 L90 40 L300 40 L250 150 Z"/>' +
+    '<line class="d" x1="40" y1="150" x2="300" y2="40"/><line class="d" x1="90" y1="40" x2="250" y2="150"/>' +
+    '<circle cx="170" cy="95" r="3.5" fill="#1B2A41"/>' +
+    T(20,172,"A","v")+T(80,30,"B","v")+T(304,30,"C","v")+T(254,172,"D","v")+T(164,124,"O","v") +
+    T(84,112,"7","r")),
+
+  rectDiag: SVG("0 0 340 185",
+    '<path class="s" d="M40 150 L40 40 L300 40 L300 150 Z"/>' +
+    '<line class="d" x1="40" y1="150" x2="300" y2="40"/><line class="d" x1="40" y1="40" x2="300" y2="150"/>' +
+    '<path class="a" d="M40 136 L54 136 L54 150"/>' +
+    '<circle cx="170" cy="95" r="3.5" fill="#1B2A41"/>' +
+    T(18,172,"A","v")+T(18,36,"B","v")+T(306,36,"C","v")+T(306,172,"D","v")+T(164,124,"O","v") +
+    T(220,62,"AC = 10","r")),
+
+  rhombAngle: SVG("0 0 300 220",
+    '<path class="s" d="M30 110 L144.7 29.7 L259.4 110 L144.7 190.3 Z"/>' +
+    '<line class="d" x1="30" y1="110" x2="259.4" y2="110"/>' +
+    '<path class="a" d="M54.6 92.8 A30 30 0 0 1 54.6 127.2"/>' +
+    '<path class="a" d="M66.9 84.2 A45 45 0 0 1 75 110"/>' +
+    T(8,116,"A","v")+T(140,22,"B","v")+T(266,116,"C","v")+T(140,210,"D","v") +
+    T(80,100,"?","r") + T(8,200,"∠A = 70°","r")),
+
+  rhombDiags: SVG("0 0 300 220",
+    '<path class="s" d="M30 110 L150 30 L270 110 L150 190 Z"/>' +
+    '<line class="d" x1="30" y1="110" x2="270" y2="110"/><line class="d" x1="150" y1="30" x2="150" y2="190"/>' +
+    '<path class="a" d="M150 98 L162 98 L162 110"/>' +
+    T(196,104,"d₁ = 8","r") + T(156,170,"d₂ = 6","r")),
+
+  trapIso: SVG("0 0 340 190",
+    '<path class="s" d="M30 150 L90 50 L250 50 L310 150 Z"/>' +
+    '<line class="h" x1="90" y1="50" x2="90" y2="150"/><line class="h" x1="250" y1="50" x2="250" y2="150"/>' +
+    '<path class="a" d="M90 138 L102 138 L102 150"/><path class="a" d="M250 138 L238 138 L238 150"/>' +
+    T(14,170,"A","v")+T(80,40,"B","v")+T(254,40,"C","v")+T(314,170,"D","v")+T(84,172,"H","v")+T(244,172,"K","v") +
+    T(155,40,"BC = 8","r") + T(138,184,"AD = 14","r") + T(48,140,"?","r") + T(282,140,"?","r") + T(165,140,"?","r")),
+
+  trapMid: SVG("0 0 340 190",
+    '<path class="s" d="M30 150 L100 40 L230 40 L310 150 Z"/>' +
+    '<line class="d" x1="65" y1="95" x2="270" y2="95" stroke-dasharray="7 4"/>' +
+    '<line class="h" x1="100" y1="40" x2="100" y2="150"/>' +
+    T(150,32,"6","r") + T(160,174,"10","r") + T(106,124,"h = 4","r") + T(150,88,"m","v")),
+
+  parTri: SVG("0 0 340 185",
+    '<path class="shade" d="M40 150 L90 40 L250 150 Z"/>' +
+    '<path class="s" d="M40 150 L90 40 L300 40 L250 150 Z"/>' +
+    '<line class="d" x1="90" y1="40" x2="250" y2="150"/>' +
+    T(20,172,"A","v")+T(80,30,"B","v")+T(304,30,"C","v")+T(254,172,"D","v") +
+    T(190,72,"S(ABCD) = 40","r") + T(110,132,"?","r")),
+
+  rightTri: SVG("0 0 300 180",
+    '<path class="s" d="M50 150 L50 30 L250 150 Z"/>' +
+    '<path class="a" d="M50 136 L64 136 L64 150"/>' +
+    T(24,96,"5","r") + T(144,172,"6","r"))
+};
+
+const ICON = {
+  par:'<svg width="26" height="14" viewBox="0 0 26 14" style="vertical-align:-2px;margin-right:6px"><path d="M1 13 L7 1 L25 1 L19 13 Z" fill="none" stroke="#1B2A41" stroke-width="1.6"/></svg>',
+  rect:'<svg width="26" height="14" viewBox="0 0 26 14" style="vertical-align:-2px;margin-right:6px"><path d="M1 1 H25 V13 H1 Z" fill="none" stroke="#1B2A41" stroke-width="1.6"/></svg>',
+  rhomb:'<svg width="26" height="16" viewBox="0 0 26 16" style="vertical-align:-3px;margin-right:6px"><path d="M1 8 L13 1 L25 8 L13 15 Z" fill="none" stroke="#1B2A41" stroke-width="1.6"/></svg>',
+  sq:'<svg width="16" height="16" viewBox="0 0 16 16" style="vertical-align:-3px;margin-right:6px"><path d="M1 1 H15 V15 H1 Z" fill="none" stroke="#1B2A41" stroke-width="1.6"/></svg>',
+  trap:'<svg width="26" height="14" viewBox="0 0 26 14" style="vertical-align:-2px;margin-right:6px"><path d="M1 13 L7 1 L19 1 L25 13 Z" fill="none" stroke="#1B2A41" stroke-width="1.6"/></svg>'
+};
+
+/* ---------------- ЗАДАНИЯ ----------------
+   type: closed (один ответ) · multi (несколько) · dnd (рассыпанка) · tree (дерево) · build (формула) · open
+   a — индекс верного ответа (для closed) / массив верных (для multi)                        */
+const TASKS = [
+  /* ---- Параллелограмм ---- */
+  { type:"closed", fig:FIG.parAngles,
+    q:"ABCD — параллелограмм, <b>∠A = 65°</b>. Найди ∠B и ∠C.",
+    o:["∠B = 115°, ∠C = 65°","∠B = 65°, ∠C = 115°","∠B = 115°, ∠C = 115°","∠B = 25°, ∠C = 65°"], a:0 },
+
+  { type:"multi",
+    q:"Отметь <b>все</b> свойства, которые есть у <b>любого</b> параллелограмма.",
+    o:["Противоположные стороны равны и параллельны","Противоположные углы равны","Соседние углы в сумме дают 180°","Диагонали точкой пересечения делятся пополам",
+       "Диагонали равны","Диагонали перпендикулярны","Все углы по 90°","Диагонали — биссектрисы углов"], a:[0,1,2,3] },
+
+  { type:"closed", fig:FIG.parDiag,
+    q:"ABCD — параллелограмм, O — точка пересечения диагоналей, <b>AO = 7</b>. Что можно сказать точно?",
+    o:["AC = 14","AC = 7","AC = 14, и BD тоже 14","AC = 21"], a:0 },
+
+  /* ---- Семья ---- */
+  { type:"tree", sec:75,
+    q:"Собери «семейное дерево» четырёхугольников. Наверху — «родитель», ниже — его «дети», внизу — «внук». Одна фигура в семью не входит.",
+    cards:[
+      {id:"par",  t:ICON.par+"Параллелограмм"},
+      {id:"rect", t:ICON.rect+"Прямоугольник"},
+      {id:"rhomb",t:ICON.rhomb+"Ромб"},
+      {id:"sq",   t:ICON.sq+"Квадрат"},
+      {id:"trap", t:ICON.trap+"Трапеция"}
+    ],
+    key:{ top:["par"], left:["rect","rhomb"], right:["rect","rhomb"], bottom:["sq"], aside:["trap"] } },
+
+  { type:"closed",
+    q:"Какое свойство параллелограмма <b>ромб НЕ наследует</b>?",
+    o:["Противоположные углы равны","Диагонали точкой пересечения делятся пополам","Противоположные стороны параллельны","Наследует все — ромб тоже параллелограмм"], a:3 },
+
+  { type:"dnd", sec:150,
+    q:"<b>Рассыпанка.</b> Разложи свойства по корзинам: что есть у <b>всех</b> параллелограммов, а что — <b>своё</b>, только у прямоугольника или только у ромба.",
+    buckets:[
+      {id:"all",  t:ICON.par+"У всех параллелограммов"},
+      {id:"rect", t:ICON.rect+"Своё у прямоугольника"},
+      {id:"rhomb",t:ICON.rhomb+"Своё у ромба"}
+    ],
+    cards:[
+      {id:"c1", t:"Противоположные стороны равны и параллельны", b:"all"},
+      {id:"c2", t:"Противоположные углы равны", b:"all"},
+      {id:"c3", t:"Соседние углы в сумме 180°", b:"all"},
+      {id:"c4", t:"Диагонали делятся точкой пересечения пополам", b:"all"},
+      {id:"c5", t:"Все углы по 90°", b:"rect"},
+      {id:"c6", t:"Диагонали равны", b:"rect"},
+      {id:"c7", t:"Все стороны равны", b:"rhomb"},
+      {id:"c8", t:"Диагонали — биссектрисы углов", b:"rhomb"},
+      {id:"c9", t:"Диагонали пересекаются под 90°", b:"rhomb"}
+    ] },
+
+  /* ---- Прямоугольник ---- */
+  { type:"closed", fig:FIG.rectDiag,
+    q:"ABCD — прямоугольник, <b>AC = 10</b>. Чему равен OB и какой треугольник AOB?",
+    o:["OB = 5, треугольник AOB равнобедренный","OB = 10, треугольник AOB равносторонний","OB = 5, треугольник AOB прямоугольный","OB найти нельзя — мало данных"], a:0 },
+
+  /* ---- Ромб ---- */
+  { type:"closed", fig:FIG.rhombAngle,
+    q:"ABCD — ромб, <b>∠A = 70°</b>, AC — диагональ. Найди ∠CAB.",
+    o:["35°","70°","55°","110°"], a:0 },
+
+  { type:"closed",
+    q:"Диагонали <b>ромба</b> делят его на четыре треугольника. Какие это треугольники?",
+    o:["Четыре равных прямоугольных треугольника","Четыре равнобедренных прямоугольных треугольника","Четыре равносторонних треугольника","Два больших и два маленьких треугольника"], a:0 },
+
+  /* ---- Квадрат ---- */
+  { type:"multi",
+    q:"Отметь <b>все</b> верные утверждения про <b>квадрат</b>.",
+    o:["Квадрат — это параллелограмм","Квадрат — это прямоугольник","Квадрат — это ромб","Диагонали квадрата равны и перпендикулярны",
+       "Диагонали делят квадрат на 4 равнобедренных прямоугольных треугольника","Диагональ делит угол квадрата на 45° и 45°",
+       "Квадрат — это трапеция","У квадрата есть свойства ромба, но нет свойств прямоугольника"], a:[0,1,2,3,4,5] },
+
+  /* ---- Трапеция ---- */
+  { type:"closed",
+    q:"Почему трапеция <b>не входит</b> в семью параллелограмма?",
+    o:["У неё параллельна только одна пара сторон","У неё совсем нет параллельных сторон","У неё не бывает прямых углов","У неё диагонали не пересекаются"], a:0 },
+
+  { type:"closed",
+    q:"Какую трапецию называют <b>прямоугольной</b>?",
+    o:["У которой одна боковая сторона перпендикулярна основаниям","У которой все углы прямые","У которой боковые стороны равны","У которой диагонали перпендикулярны"], a:0 },
+
+  { type:"closed", fig:FIG.trapIso,
+    q:"ABCD — <b>равнобедренная</b> трапеция, BC = 8, AD = 14. Из B и C опустили высоты BH и CK. Найди AH, HK и KD.",
+    o:["AH = 3, HK = 8, KD = 3","AH = 6, HK = 8, KD = 6","AH = 3, HK = 14, KD = 3","AH = 4, HK = 8, KD = 2"], a:0 },
+
+  /* ---- Площади ---- */
+  { type:"dnd", sec:150,
+    q:"<b>Рассыпанка формул.</b> Положи каждую формулу площади к своей фигуре. Две формулы лишние.",
+    buckets:[
+      {id:"par",  t:ICON.par+"Параллелограмм"},
+      {id:"tri",  t:"Треугольник"},
+      {id:"rtri", t:"Прямоугольный треугольник"},
+      {id:"rhomb",t:ICON.rhomb+"Ромб (через диагонали)"},
+      {id:"trap", t:ICON.trap+"Трапеция"},
+      {id:"mid",  t:"Средняя линия трапеции"},
+      {id:"x",    t:"Лишнее"}
+    ],
+    cards:[
+      {id:"f1", t:"a · h", b:"par", f:1},
+      {id:"f2", t:"a · h : 2", b:"tri", f:1},
+      {id:"f3", t:"катет · катет : 2", b:"rtri", f:1},
+      {id:"f4", t:"d₁ · d₂ : 2", b:"rhomb", f:1},
+      {id:"f5", t:"(a + b) : 2 · h", b:"trap", f:1},
+      {id:"f6", t:"(a + b) : 2", b:"mid", f:1},
+      {id:"f7", t:"a · b · h", b:"x", f:1},
+      {id:"f8", t:"d₁ · d₂", b:"x", f:1}
+    ] },
+
+  { type:"closed", fig:FIG.parTri,
+    q:"Площадь параллелограмма ABCD равна <b>40</b>. Диагональ BD отрезает треугольник ABD. Чему равна его площадь?",
+    o:["20","40","10","80"], a:0 },
+
+  { type:"closed", fig:FIG.rightTri,
+    q:"Катеты прямоугольного треугольника равны <b>5 и 6</b>. Найди его площадь.",
+    o:["15","30","11","60"], a:0 },
+
+  { type:"build",
+    q:"<b>Собери формулу</b> площади трапеции. Основания — <i>a</i> и <i>b</i>, высота — <i>h</i>.",
+    lhs:"S =", pad:["a","b","h","d₁","+","·",":","2","(",")"],
+    target:v => (v.a+v.b)*v.h/2, show:"(a + b) : 2 · h" },
+
+  { type:"build",
+    q:"Площадь ромба можно найти как у параллелограмма (он же параллелограмм!), а можно — через диагонали. <b>Собери формулу через диагонали.</b>",
+    lhs:"S =", pad:["d₁","d₂","a","h","+","·",":","2","(",")"],
+    target:v => v.d1*v.d2/2, show:"d₁ · d₂ : 2" },
+
+  { type:"closed", fig:FIG.rhombDiags,
+    q:"Диагонали ромба равны <b>8 и 6</b>. Найди площадь ромба.",
+    o:["24","48","14","12"], a:0 },
+
+  { type:"closed", fig:FIG.trapMid,
+    q:"Основания трапеции <b>10 и 6</b>, высота <b>4</b>. Найди среднюю линию m и площадь.",
+    o:["m = 8, S = 32","m = 8, S = 64","m = 16, S = 64","m = 4, S = 16"], a:0 },
+
+  /* ---- Объяснения ---- */
+  { type:"open",
+    q:"Объясни, почему диагонали <b>прямоугольника</b> при пересечении образуют <b>равнобедренные</b> треугольники. Что прямоугольник получил от параллелограмма, а что у него своё?",
+    key:"От параллелограмма: диагонали точкой пересечения делятся пополам. Своё: диагонали равны. Значит, все 4 половинки диагоналей равны (AO = BO = CO = DO), и у каждого из 4 треугольников две стороны равны → они равнобедренные." },
+
+  { type:"open",
+    q:"Квадрат — «сын» ромба и прямоугольника. Перечисли, что он получил <b>от параллелограмма</b>, что <b>от прямоугольника</b> и что <b>от ромба</b>.",
+    key:"От параллелограмма: противоп. стороны равны и параллельны, противоп. углы равны, соседние = 180°, диагонали делятся пополам. От прямоугольника: углы по 90°, диагонали равны. От ромба: все стороны равны, диагонали — биссектрисы (по 45°), диагонали перпендикулярны. Итог: 4 равнобедренных прямоугольных треугольника." },
+
+  { type:"open",
+    q:"Что такое <b>средняя линия</b> трапеции и чему она равна? Как через неё записать площадь трапеции? И почему у <b>равнобедренной</b> трапеции высоты отрезают по бокам <b>равные</b> треугольники?",
+    key:"Средняя линия соединяет середины боковых сторон, m = (a + b) : 2, S = m · h. Высоты из концов верхнего основания отрезают прямоугольник (середина нижнего основания = верхнему основанию). Боковые треугольники прямоугольные, у них равны гипотенузы (боковые стороны) и катеты-высоты → они равны, и каждый кусок = (a − b) : 2." }
+];
+
+/* ============================================================ */
+const $ = id => document.getElementById(id);
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function strip(s){ return s.replace(/<[^>]+>/g,"").replace(/&nbsp;/g," "); }
+
+/* готовим задания: перемешиваем варианты, запоминаем верные */
+const SEC_BY = { closed:CONFIG.SEC_CLOSED, multi:CONFIG.SEC_MULTI, build:CONFIG.SEC_BUILD, dnd:CONFIG.SEC_DND, tree:CONFIG.SEC_DND, open:CONFIG.SEC_OPEN };
+const ITEMS = TASKS.map(t => {
+  const it = Object.assign({}, t, { sec: t.sec || SEC_BY[t.type], used:0, ans:null, score:null });
+  if(t.type === "closed" || t.type === "multi"){
+    const order = shuffle(t.o.map((_,i)=>i));
+    it.o = order.map(i => t.o[i]);
+    it.a = t.type === "closed" ? order.indexOf(t.a) : t.a.map(x => order.indexOf(x));
+  }
+  if(t.type === "dnd" || t.type === "tree"){
+    it.cards = shuffle(t.cards.slice());
+    it.place = {}; it.cards.forEach(c => it.place[c.id] = null);
+  }
+  if(t.type === "build") it.tokens = [];
+  return it;
+});
+
+let idx = 0, left = 0, timerId = null, blurs = 0, running = false, startedAt = 0;
+let CODE = "", clockIn = "", startSent = null;
+
+$("secC").textContent = CONFIG.SEC_CLOSED;
+$("secM").textContent = CONFIG.SEC_MULTI;
+$("secB").textContent = CONFIG.SEC_BUILD;
+$("secD").textContent = Math.max(...ITEMS.filter(i=>i.type==="dnd"||i.type==="tree").map(i=>i.sec));
+$("secO").textContent = CONFIG.SEC_OPEN;
+$("qTotal").textContent = ITEMS.length;
+
+function fmt(s){ return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0"); }
+function makeCode(){
+  const abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s = "";
+  for(let i=0;i<4;i++) s += abc[Math.floor(Math.random()*abc.length)];
+  return s;
+}
+
+async function send(subject, fields){
+  if(DEMO) return false;
+  try{
+    const res = await fetch("https://formsubmit.co/ajax/" + CONFIG.EMAIL, {
+      method:"POST",
+      headers:{"Content-Type":"application/json","Accept":"application/json"},
+      body: JSON.stringify(Object.assign({ _subject: subject, _template: "table" }, fields))
+    });
+    return res.ok;
+  }catch(e){ return false; }
+}
+
+$("startBtn").addEventListener("click", ()=>{
+  const name = $("student").value.trim();
+  clockIn = $("clockIn").value.trim();
+  if(!DEMO && (name.length < 3 || clockIn.length < 3)){ $("nameErr").style.display="block"; return; }
+  $("nameErr").style.display = "none";
+
+  CODE = makeCode();
+  $("codeTag").textContent = (DEMO ? "ДЕМО · " : "") + "код " + CODE;
+  startedAt = Date.now();
+
+  send("СТАРТ · Геометрия · " + name + " · код " + CODE + " · вписал(а) " + clockIn, {
+    Ученик: name,
+    Тема: "Четырёхугольники и площади",
+    Код_работы: CODE,
+    Время_по_часам_ученика: clockIn,
+    Время_устройства: new Date().toLocaleString("ru-RU"),
+    Примечание: "Это первое письмо — работа только начата. Ждите второе письмо с тем же кодом."
+  }).then(ok => { startSent = ok; });
+
+  $("screen-start").classList.add("hidden");
+  $("screen-test").classList.remove("hidden");
+  $("bar").classList.add("on");
+  $("track").classList.add("on");
+  running = true;
+  show(0);
+});
+
+/* ---------------- ПОКАЗ ЗАДАНИЯ ---------------- */
+const LABELS = { closed:"Выбери один ответ", multi:"Отметь всё верное", dnd:"Рассыпанка", tree:"Семейное дерево",
+                 build:"Собери формулу", open:"Объясни своими словами" };
+
+function show(i){
+  idx = i;
+  const it = ITEMS[i];
+  $("step").textContent = "Задание " + (i+1) + " из " + ITEMS.length;
+  $("nextBtn").textContent = (i === ITEMS.length-1) ? "Сдать работу" : "Дальше";
+
+  let html = '<div class="qn">' + LABELS[it.type] + '</div>';
+  if(it.fig) html += it.fig;
+  html += '<div class="qtext">' + it.q + '</div>';
+
+  if(it.type === "closed" || it.type === "multi"){
+    const kind = it.type === "closed" ? "radio" : "checkbox";
+    it.o.forEach((opt,j)=>{
+      html += '<label class="opt"><input type="'+kind+'" name="opt" value="'+j+'"><span>'+opt+'</span></label>';
+    });
+  }else if(it.type === "open"){
+    html += '<textarea id="answer" spellcheck="false" placeholder="Пиши здесь…"></textarea>';
+  }else{
+    html += '<div id="work"></div>';
+  }
+  $("qBox").innerHTML = html;
+  if(it.type === "dnd" || it.type === "tree") renderDnd();
+  if(it.type === "build") renderBuild();
+  if(it.type === "open") $("answer").focus();
+  window.scrollTo(0,0);
+
+  left = it.sec;
+  paint();
+  clearInterval(timerId);
+  timerId = setInterval(()=>{ left--; paint(); if(left <= 0) advance(true); }, 1000);
+}
+
+function paint(){
+  const it = ITEMS[idx];
+  $("clock").textContent = fmt(Math.max(left,0));
+  const low = left <= Math.max(5, Math.round(it.sec*0.25));
+  $("clock").classList.toggle("low", low);
+  $("trackFill").classList.toggle("low", low);
+  $("trackFill").style.width = (left / it.sec * 100) + "%";
+}
+
+/* ---------------- РАССЫПАНКА / ДЕРЕВО ---------------- */
+let selCard = null;
+function cardHTML(it, c){
+  return '<div class="card' + (c.f ? ' f' : '') + (selCard===c.id ? ' sel' : '') + '" data-card="'+c.id+'">' + c.t + '</div>';
+}
+function renderDnd(){
+  const it = ITEMS[idx];
+  const inBucket = b => it.cards.filter(c => it.place[c.id] === b).map(c => cardHTML(it,c)).join("");
+  let h = '<div class="dndhelp">Перетащи карточку — или нажми на неё, а потом на корзину. Карточку можно вернуть обратно наверх.</div>';
+  h += '<div class="pool" data-drop="">' + inBucket(null) + '</div>';
+  if(it.type === "dnd"){
+    h += '<div class="buckets">';
+    it.buckets.forEach(b => {
+      h += '<div class="bucket" data-drop="'+b.id+'"><div class="bt">'+b.t+'</div><div class="bcards">'+inBucket(b.id)+'</div></div>';
+    });
+    h += '</div>';
+  }else{
+    const slot = (id, x, y, ph) => '<div class="slot" data-drop="'+id+'" style="left:'+x+'%;top:'+y+'px">' +
+      (inBucket(id) || '<span class="ph">'+ph+'</span>') + '</div>';
+    h += '<div class="tree"><svg class="lines" viewBox="0 0 100 330" preserveAspectRatio="none">' +
+         '<line x1="50" y1="60" x2="22" y2="125" vector-effect="non-scaling-stroke"/>' +
+         '<line x1="50" y1="60" x2="78" y2="125" vector-effect="non-scaling-stroke"/>' +
+         '<line x1="22" y1="180" x2="50" y2="255" vector-effect="non-scaling-stroke"/>' +
+         '<line x1="78" y1="180" x2="50" y2="255" vector-effect="non-scaling-stroke"/></svg>' +
+         slot("top",50,4,"родитель") + slot("left",22,124,"ребёнок") + slot("right",78,124,"ребёнок") + slot("bottom",50,256,"внук") +
+         '</div>';
+    h += '<div class="aside">' + '<div class="slot" data-drop="aside">' + (inBucket("aside") || '<span class="ph">не из семьи</span>') + '</div>' +
+         '<p>Идёт особняком — не параллелограмм</p></div>';
+  }
+  $("work").innerHTML = h;
+}
+function moveCard(cardId, drop){
+  const it = ITEMS[idx];
+  const target = drop === "" ? null : drop;
+  if(it.type === "tree" && target){
+    // в ячейке дерева — одна карточка: прежняя возвращается наверх
+    it.cards.forEach(c => { if(it.place[c.id] === target && c.id !== cardId) it.place[c.id] = null; });
+  }
+  it.place[cardId] = target;
+  selCard = null;
+  renderDnd();
+}
+
+let drag = null;
+document.addEventListener("pointerdown", e => {
+  const c = e.target.closest && e.target.closest(".card");
+  if(!c || !running || !c.closest("#work")) return;
+  e.preventDefault();
+  drag = { id:c.dataset.card, el:c, x:e.clientX, y:e.clientY, moving:false, ghost:null };
+});
+document.addEventListener("pointermove", e => {
+  if(!drag) return;
+  if(!drag.moving && Math.hypot(e.clientX-drag.x, e.clientY-drag.y) > 6){
+    drag.moving = true;
+    const r = drag.el.getBoundingClientRect();
+    drag.dx = drag.x - r.left; drag.dy = drag.y - r.top;
+    drag.ghost = drag.el.cloneNode(true);
+    drag.ghost.classList.add("ghost"); drag.ghost.classList.remove("sel");
+    drag.ghost.style.width = r.width + "px";
+    document.body.appendChild(drag.ghost);
+    drag.el.classList.add("lift");
+  }
+  if(drag.moving){
+    // автопрокрутка, если тащим к краю экрана
+    const edge = 70, H = window.innerHeight;
+    if(e.clientY > H - edge) window.scrollBy(0, 14);
+    else if(e.clientY < edge + 60) window.scrollBy(0, -14);
+    drag.ghost.style.left = (e.clientX - drag.dx) + "px";
+    drag.ghost.style.top = (e.clientY - drag.dy) + "px";
+    document.querySelectorAll("#work .hot").forEach(x => x.classList.remove("hot"));
+    const under = document.elementFromPoint(e.clientX, e.clientY);
+    const d = under && under.closest("[data-drop]");
+    if(d && d.dataset.drop) d.classList.add("hot");
+  }
+});
+function endDrag(e, cancel){
+  if(!drag) return;
+  const d0 = drag; drag = null;
+  if(d0.moving){
+    d0.ghost.remove();
+    let drop = null;
+    if(!cancel){
+      const under = document.elementFromPoint(e.clientX, e.clientY);
+      const d = under && under.closest("#work [data-drop]");
+      if(d) drop = d.dataset.drop;
+    }
+    if(drop !== null) moveCard(d0.id, drop); else renderDnd();
+  }else if(!cancel){
+    selCard = (selCard === d0.id) ? null : d0.id;
+    renderDnd();
+  }
+}
+document.addEventListener("pointerup", e => endDrag(e, false));
+document.addEventListener("pointercancel", e => endDrag(e, true));
+document.addEventListener("click", e => {
+  if(!running || !selCard) return;
+  if(e.target.closest(".card")) return;
+  const d = e.target.closest("#work [data-drop]");
+  if(d) moveCard(selCard, d.dataset.drop);
+});
+
+/* ---------------- СБОРКА ФОРМУЛЫ ---------------- */
+function renderBuild(){
+  const it = ITEMS[idx];
+  let h = '<div class="formula"><span class="lhs">' + it.lhs + '</span>' +
+          it.tokens.map(t => '<span class="tk">' + t + '</span>').join("") + '<span class="cur"></span></div>';
+  h += '<div class="pad">' + it.pad.map(t => '<button type="button" class="' + (/^[a-zd]/.test(t) ? '' : 'op') + '" data-tk="'+t+'">'+t+'</button>').join("") + '</div>';
+  h += '<div class="pad pad2"><button type="button" class="quiet" data-act="back">⌫ стереть</button> <button type="button" class="quiet" data-act="clear">очистить</button></div>';
+  $("work").innerHTML = h;
+}
+document.addEventListener("click", e => {
+  if(!running) return;
+  const it = ITEMS[idx];
+  if(!it || it.type !== "build") return;
+  const b = e.target.closest("#work button");
+  if(!b) return;
+  if(b.dataset.tk) { if(it.tokens.length < 24) it.tokens.push(b.dataset.tk); }
+  else if(b.dataset.act === "back") it.tokens.pop();
+  else if(b.dataset.act === "clear") it.tokens = [];
+  renderBuild();
+});
+function evalTokens(tokens, v){
+  const map = { "a":"A", "b":"B", "h":"H", "d₁":"D1", "d₂":"D2", "+":"+", "·":"*", ":":"/", "2":"2", "(":"(", ")":")" };
+  let expr = "";
+  for(const t of tokens){ if(!(t in map)) return NaN; expr += map[t] + " "; }
+  try{
+    const f = new Function("A","B","H","D1","D2", '"use strict"; return (' + expr + ');');
+    return f(v.a, v.b, v.h, v.d1, v.d2);
+  }catch(err){ return NaN; }
+}
+function checkBuild(it){
+  if(!it.tokens.length) return false;
+  for(let k=0;k<4;k++){
+    const v = { a:2+Math.random()*9, b:2+Math.random()*9, h:2+Math.random()*9, d1:2+Math.random()*9, d2:2+Math.random()*9 };
+    const s = evalTokens(it.tokens, v), t = it.target(v);
+    if(!isFinite(s) || Math.abs(s - t) > 1e-9 * Math.max(1, Math.abs(t))) return false;
+  }
+  return true;
+}
+
+/* ---------------- СОХРАНЕНИЕ И ПРОВЕРКА ---------------- */
+function save(){
+  const it = ITEMS[idx];
+  it.used = it.sec - Math.max(left,0);
+  if(it.type === "closed"){
+    const sel = document.querySelector('input[name=opt]:checked');
+    it.ans = sel ? Number(sel.value) : null;
+    it.score = it.ans === it.a ? 1 : 0;
+  }else if(it.type === "multi"){
+    it.ans = [...document.querySelectorAll('input[name=opt]:checked')].map(x => Number(x.value));
+    const good = it.ans.filter(x => it.a.includes(x)).length;
+    const bad = it.ans.length - good;
+    it.score = Math.max(0, (good - bad) / it.a.length);
+  }else if(it.type === "dnd"){
+    const ok = it.cards.filter(c => it.place[c.id] === c.b).length;
+    it.score = ok / it.cards.length;
+  }else if(it.type === "tree"){
+    let ok = 0;
+    it.cards.forEach(c => { const p = it.place[c.id]; if(p && it.key[p].includes(c.id)) ok++; });
+    it.score = ok / it.cards.length;
+  }else if(it.type === "build"){
+    it.ans = it.tokens.join(" ");
+    it.score = checkBuild(it) ? 1 : 0;
+  }else{
+    const ta = $("answer");
+    it.ans = ta ? ta.value.trim() : "";
+  }
+  selCard = null;
+}
+
+function advance(byTimer){
+  clearInterval(timerId);
+  if(drag){ if(drag.ghost) drag.ghost.remove(); drag = null; }
+  save();
+  if(idx < ITEMS.length - 1){ show(idx + 1); }
+  else { finish(); }
+}
+$("nextBtn").addEventListener("click", ()=>{ if(running) advance(false); });
+
+window.addEventListener("blur", ()=>{ if(running) blurs++; });
+document.addEventListener("visibilitychange", ()=>{ if(running && document.hidden) blurs++; });
+if(CONFIG.BLOCK_COPY){
+  ["copy","cut","paste","contextmenu","dragstart"].forEach(ev=>{
+    document.addEventListener(ev, e=>{ if(running) e.preventDefault(); });
+  });
+}
+window.addEventListener("beforeunload", e=>{ if(running && !DEMO){ e.preventDefault(); e.returnValue=""; } });
+
+/* ---------------- ОТЧЁТ ---------------- */
+function r1(x){ return Math.round(x*10)/10; }
+function report(){
+  const name = $("student").value.trim() || "без подписи";
+  let score = 0, n = 0;
+  const L = [];
+  L.push("УЧЕНИК: " + name);
+  L.push("КОД РАБОТЫ: " + CODE + "  (должен совпасть с кодом из первого письма)");
+  L.push("Тема: Четырёхугольники и площади");
+  L.push("Время начала, вписанное учеником: " + clockIn);
+  L.push("Начало по устройству: " + new Date(startedAt).toLocaleString("ru-RU"));
+  L.push("Конец по устройству:  " + new Date().toLocaleString("ru-RU"));
+  L.push("Первое письмо (старт): " + (startSent === true ? "отправлено" : startSent === false ? "НЕ УШЛО" : "статус неизвестен"));
+  L.push("Всего у экрана: " + fmt(Math.round((Date.now()-startedAt)/1000)));
+  L.push("Уходов со страницы: " + blurs);
+  L.push("");
+  L.push("--- ЧАСТЬ 1. ЗАДАНИЯ С АВТОПРОВЕРКОЙ ---");
+  ITEMS.forEach((it,i)=>{
+    if(it.type === "open") return;
+    n++; score += it.score || 0;
+    L.push("");
+    L.push((i+1) + ". [" + LABELS[it.type] + "] " + strip(it.q));
+    if(it.type === "closed"){
+      L.push("   Ответ: " + (it.ans === null ? "— нет ответа" : strip(it.o[it.ans])));
+      L.push("   Верно: " + strip(it.o[it.a]));
+    }else if(it.type === "multi"){
+      it.o.forEach((o,j)=>{
+        const picked = it.ans.includes(j), right = it.a.includes(j);
+        L.push("   " + (picked ? "[x] " : "[ ] ") + strip(o) + (picked !== right ? (right ? "   ← НЕ ОТМЕТИЛ, а надо" : "   ← ЛИШНЕЕ") : ""));
+      });
+    }else if(it.type === "dnd"){
+      const bname = id => id ? strip(it.buckets.find(b=>b.id===id).t) : "не разложено";
+      it.cards.forEach(c => {
+        const p = it.place[c.id], ok = p === c.b;
+        L.push("   " + (ok ? "✓ " : "✗ ") + strip(c.t) + " → " + bname(p) + (ok ? "" : "   (надо: " + bname(c.b) + ")"));
+      });
+    }else if(it.type === "tree"){
+      const sn = { top:"родитель", left:"ребёнок", right:"ребёнок", bottom:"внук", aside:"не из семьи" };
+      it.cards.forEach(c => {
+        const p = it.place[c.id], ok = p && it.key[p].includes(c.id);
+        L.push("   " + (ok ? "✓ " : "✗ ") + strip(c.t) + " → " + (p ? sn[p] : "не поставлено"));
+      });
+      L.push("   Верно: параллелограмм — родитель; прямоугольник и ромб — дети; квадрат — внук; трапеция — не из семьи");
+    }else if(it.type === "build"){
+      L.push("   Собрал: S = " + (it.ans || "— пусто"));
+      L.push("   Верно, например: S = " + it.show);
+    }
+    L.push("   " + (it.score === 1 ? "ВЕРНО" : it.score > 0 ? "ЧАСТИЧНО (" + Math.round(it.score*100) + "%)" : "ОШИБКА") + "  ·  потрачено " + it.used + " с из " + it.sec);
+  });
+  L.push("");
+  L.push("ИТОГ ЧАСТИ 1: " + r1(score) + " из " + n + "  (" + Math.round(score/n*100) + "%)");
+  L.push("");
+  L.push("--- ЧАСТЬ 2. ОБЪЯСНЕНИЯ (проверить вручную) ---");
+  ITEMS.forEach((it,i)=>{
+    if(it.type !== "open") return;
+    L.push("");
+    L.push((i+1) + ". " + strip(it.q));
+    L.push("   Ключ: " + it.key);
+    L.push("   [потрачено " + it.used + " с из " + it.sec + "]");
+    L.push(it.ans ? it.ans : "— нет ответа");
+  });
+  return { name, score:r1(score), total:n, text:L.join("\n") };
+}
+
+async function finish(){
+  running = false;
+  clearInterval(timerId);
+  const r = report();
+  $("screen-test").classList.add("hidden");
+  $("bar").classList.remove("on");
+  $("track").classList.remove("on");
+  $("screen-done").classList.remove("hidden");
+  $("doneTitle").textContent = "Отправляем работу…";
+  $("doneText").textContent = "Задания закончились.";
+  window.scrollTo(0,0);
+
+  if(DEMO){
+    $("doneTitle").textContent = "Демо-режим: письма не отправлялись";
+    $("doneText").textContent = "Так выглядит отчёт, который получит учитель.";
+    $("demoReport").textContent = r.text;
+    $("demoReport").classList.remove("hidden");
+    return;
+  }
+
+  const sent = await send(
+    "РАБОТА · Геометрия · " + r.name + " · код " + CODE + " · " + r.score + "/" + r.total + " автопроверка",
+    { Ученик: r.name, Тема: "Четырёхугольники и площади", Код_работы: CODE, Время_по_часам_ученика: clockIn, Работа: r.text }
+  );
+
+  if(sent){
+    $("doneTitle").textContent = "Работа отправлена";
+    $("doneText").textContent = "Отчёт ушёл учителю, код работы " + CODE + ". Страницу можно закрыть.";
+  }else{
+    $("doneTitle").textContent = "Работа закрыта";
+    $("doneText").textContent = "Отправить письмо не удалось — сделай это вручную.";
+    const packed = "GEOMETRIA-" + CODE + "\n\n" +
+      btoa(String.fromCharCode(...new TextEncoder().encode(r.text))).replace(/(.{76})/g, "$1\n");
+    $("fallback").classList.remove("hidden");
+    $("fallbackText").value = packed;
+    $("copyBtn").onclick = async ()=>{
+      try{ await navigator.clipboard.writeText(packed); $("copyBtn").textContent = "Скопировано"; }
+      catch(e){ $("fallbackText").select(); }
+    };
+    $("mailBtn").onclick = ()=>{
+      location.href = "mailto:" + CONFIG.EMAIL +
+        "?subject=" + encodeURIComponent("Зачёт: геометрия — " + r.name + " · код " + CODE) +
+        "&body=" + encodeURIComponent(packed);
+    };
+  }
+}
+</script>
+</body>
+</html>
