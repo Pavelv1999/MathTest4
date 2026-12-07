@@ -539,17 +539,44 @@ function makeCode(){
   return s;
 }
 
-async function send(subject, fields){
-  if(DEMO) return false;
-  try{
-    const res = await fetch("https://formsubmit.co/ajax/" + CONFIG.EMAIL, {
-      method:"POST",
-      headers:{"Content-Type":"application/json","Accept":"application/json"},
-      body: JSON.stringify(Object.assign({ _subject: subject, _template: "table" }, fields))
+
+async function send(subject, fields) {
+  if (DEMO) return false;
+
+  try {
+    const formData = new FormData();
+
+    formData.append("_subject", subject);
+
+    Object.entries(fields).forEach(([key, value]) => {
+      formData.append(
+        key,
+        typeof value === "string" ? value : String(value)
+      );
     });
-    return res.ok;
-  }catch(e){ return false; }
+
+    const res = await fetch("https://formspree.io/f/mnpvnnbo", {
+      method: "POST",
+      headers: {
+        "Accept": "application/json"
+      },
+      body: formData
+    });
+
+    if (!res.ok) {
+      const error = await res.text();
+      console.error("Formspree error:", error);
+      return false;
+    }
+
+    return true;
+
+  } catch (error) {
+    console.error("Ошибка отправки:", error);
+    return false;
+  }
 }
+
 
 $("startBtn").addEventListener("click", ()=>{
   const name = $("student").value.trim();
